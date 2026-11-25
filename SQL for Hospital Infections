@@ -1,0 +1,67 @@
+#AVG of Score in each national category and grouped by state 
+
+SELECT 
+State, 
+AVG(SAFE_CAST(Score AS float64)) AS Avg_Score, 
+`Compared to National` AS Compared_to_National
+FROM `healthcare-511420.infections_by_state.infections_hospital` 
+GROUP BY 
+State, 
+`Compared to National`
+LIMIT 100;
+
+#join to get measure name from infections_state table
+
+SELECT infections_state.State, `Compared to National`, infections_state.`Measure Name`
+FROM `healthcare-511420`.infections_by_state.infections_hospital 
+JOIN `healthcare-511420`.infections_by_state.infections_state
+  ON infections_hospital.State = infections_state.State
+LIMIT 100;
+
+#Number of Entries in each "Compared to National" column ordered by State 
+#Not Available has been filtered out
+
+SELECT 
+`Compared to National`,COUNT(*) AS TOTAL_Rating,
+State
+FROM`healthcare-511420`.infections_by_state.infections_hospital
+WHERE `Compared to National` != 'Not Available'
+GROUP BY `Compared to National`, State
+ORDER BY
+CASE `Compared to National`
+  WHEN 'Better than the National Benchmark' THEN 1
+  WHEN 'No Different than National Benchmark' THEN 2
+  ELSE 3 END
+  ASC
+LIMIT 100; 
+
+#Counted Number of Each type of infection noted in Measure name
+
+SELECT `Measure Name`, COUNT(`Measure Name`) AS Individual_Total
+FROM `healthcare-511420.infections_by_state.infections_hospital` 
+GROUP BY `Measure Name`
+HAVING COUNT(*) > 1
+LIMIT 100;
+
+
+#Provides Hospital with the most Better than National Benchmark ratings along with the state they are in
+
+SELECT `Facility Name`, State, COUNT(`Compared to National`) AS Total_Rating
+FROM `healthcare-511420.infections_by_state.infections_hospital`
+WHERE `Compared to National` = 'Better than the National Benchmark'
+GROUP BY `Facility Name`, State
+#Next line can be removed if you want to see them organized by state. This shows the highest Total_Ratings or best hospitals
+Order by  Total_Rating DESC
+LIMIT 100;
+
+#More research needs to be done on the original dataset. Especially in what the Score section measures. 
+
+SELECT COUNT(`Measure Name`) AS Total_Occurance, `Measure Name`, `Facility Name`
+FROM `healthcare-511420.infections_by_state.infections_hospital` 
+GROUP BY `Measure Name`, `Facility Name`
+LIMIT 100; 
+# all infection types are coming back with an equal frequency. 
+#it appears as though data was collected such that the same quantity of each type of infection was collected while everything else was left variable. Tried several different query structures to confirm. Compared to National Benchmark data seems to be uncorrelated. 
+
+#each measure name has the same amount of occurances. 
+#each measure name has the same amount of recurrances across all the facilities 
