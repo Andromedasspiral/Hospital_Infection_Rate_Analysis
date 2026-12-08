@@ -1,0 +1,1 @@
+Analysis of census.gov csv files on hospital caused infections containing information such as hospital name, location, address, type of infection, code associated with that type, nationally given rating, and numerical rating. This analysis finds the state and hospital with the best national ratings. 
